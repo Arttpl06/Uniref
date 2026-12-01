@@ -53,6 +53,7 @@ Campos de referência são obrigatórios salvo indicação contrária. `perfilIn
 - FK referência → usuário com ON DELETE CASCADE; FK autor → referência com ON DELETE CASCADE. Exclusão de conta não faz parte da interface inicial, mas deve existir procedimento operacional documentado antes do uso público.
 - Índice (usuarioId, createdAt, id) para histórico; (usuarioId, tipo, createdAt) para filtro. Busca inicial por título pode usar LIKE parametrizado; avaliar índice textual só com volume real.
 - Listagem ordenada por createdAt DESC e id DESC para desempate. page começa em 1; pageSize padrão 20, máximo 100.
+-Referências do tipo revista possuem autoria naoAplicavel, quantidadeAutores nula e nenhumregistro associado na tabela autores_referencia.
 
 ## Transações e concorrência
 

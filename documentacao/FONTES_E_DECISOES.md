@@ -34,7 +34,7 @@ Recomendações de organização de camadas, divisão de trabalho e metas de des
 | ADR04 | Firebase Auth com Bearer token | Token JWT verificado no backend; sem sessão no MySQL |
 | ADR05 | Motor determinístico no backend | Resultado centralizado, testável e independente do frontend |
 | ADR06 | Guardar entrada e resultado versionados | Edição possível e histórico estável após correções do motor |
-| ADR07 | Quatro famílias no escopo final | Escopo verificável; ampliação de tipos suspensa |
+| ADR07 | Cinco famílias no escopo final | Inclusão de revistas nas modalidades coleção completa, parte de coleção e fascículo completo. Demais ampliações permanecem suspensas. |
 | ADR08 | Geração pública, salvamento explícito | Menor barreira de uso; necessidade de rate limit |
 | ADR09 | Campos comuns em colunas, específicos em JSON | Menos tabelas por subtipo; schemas e migrações de payload exigem disciplina |
 | ADR10 | NBR 6023:2025 para referências; NBR 10520:2023 para citações | Padrão específico da Unifor fora do escopo atual |
@@ -57,7 +57,7 @@ O grupo confirmou entrega única completa na última aula, incluindo citações,
 - G01: citações fazem parte do projeto completo.
 - G02: uso apenas em demonstração acadêmica, sem operação para usuários reais.
 - G03: desenvolvimento ao longo da disciplina e apresentação completa na última aula; nenhuma primeira entrega separada.
-- G04: não ampliar os tipos além das famílias já documentadas por enquanto.
+- G04: autorizada a inclusão de revistas nas modalidades coleção completa, parte de coleção e fascículo completo. Demais ampliações de tipos permanecem suspensas.
 - G05: deixar de lado o padrão específico da Unifor nesta etapa.
 
 **Proposta técnica decorrente:** autor-data com diretas curtas/longas e indiretas; sistema numérico, apud e desambiguação automática de uma bibliografia inteira não são prometidos. O grupo ainda pode ajustar essa delimitação, sem alterar a decisão já confirmada de incluir citações.

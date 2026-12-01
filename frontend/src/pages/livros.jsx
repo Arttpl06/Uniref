@@ -590,7 +590,7 @@ export default function Livros() {
                       className={styles.inputEscuro}
                       type="text"
                       name="subtitulo"
-                      placeholder="subtítulo do livro"
+                      placeholder="Subtítulo do livro"
                       value={formulario.subtitulo}
                       onChange={handleChange}
                   />
@@ -809,7 +809,7 @@ export default function Livros() {
 
                 {formulario.online === "Sim" && (
             <div className={styles.campo}>
-                  <label className={styles.labelEscuro}>data do acesso a fonte bibliografica</label>
+                  <label className={styles.labelEscuro}>Data do acesso a fonte bibliográfica</label>
                   <input
                       className={styles.inputEscuro}
                       type="date"

@@ -603,7 +603,7 @@ export default function Livros() {
                       className={styles.inputEscuro}
                       type="text"
                       name="tipoResponsa"
-                      placeholder="Ex: Tradução de Heitor Aquino Ferreira"
+                      placeholder="Ex: Tradução de Heitor Aquino"
                       value={formulario.tipoResponsa}
                       onChange={handleChange}
                   />

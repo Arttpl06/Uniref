@@ -202,6 +202,71 @@ describe('POST /api/v1/references/preview', () => {
 
 });
 
+const jurisprudenciaValida = {
+  tipo: 'jurisprudencia',
+  jurisdicao: 'BRASIL',
+  tribunal: 'Supremo Tribunal Federal',
+  orgaoJulgador: '2. Turma',
+  tipoDocumento: 'Recurso Extraordinário',
+  numeroProcesso: '313060/SP',
+  ementa: { inclusao: 'nao', texto: null },
+  dataJulgamento: 'julgado em 29 nov. 2005',
+  tituloPublicacao: 'Lex',
+  subtituloPublicacao: 'jurisprudência do Supremo Tribunal Federal',
+  localPublicacao: 'São Paulo',
+  volumeAno: '28',
+  numeroPublicacao: '327',
+  paginaInicial: '226',
+  paginaFinal: '230',
+  dataPublicacao: { ano: '2006' }
+};
+
+describe('POST /api/v1/references/preview - jurisprudência', () => {
+
+  test('retorna 200 para uma jurisprudência válida', async () => {
+    const resposta = await request(app)
+      .post('/api/v1/references/preview')
+      .send(jurisprudenciaValida);
+
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.data.textoPuro)
+      .toContain('Recurso Extraordinário 313060/SP.');
+    expect(resposta.body.data.textoPuro)
+      .toContain('v. 28, n. 327, p. 226-230, 2006.');
+  });
+
+  test('retorna 422 quando o tribunal não é informado', async () => {
+    const { tribunal, ...semTribunal } = jurisprudenciaValida;
+
+    const resposta = await request(app)
+      .post('/api/v1/references/preview')
+      .send(semTribunal);
+
+    expect(resposta.status).toBe(422);
+    expect(resposta.body.error.code).toBe('VALIDATION_ERROR');
+    expect(resposta.body.error.fields)
+      .toEqual(expect.arrayContaining([
+        expect.objectContaining({ path: 'tribunal' })
+      ]));
+  });
+
+  test('retorna 422 para data de publicação incoerente', async () => {
+    const resposta = await request(app)
+      .post('/api/v1/references/preview')
+      .send({
+        ...jurisprudenciaValida,
+        dataPublicacao: { dia: '14', ano: '2007' }
+      });
+
+    expect(resposta.status).toBe(422);
+    expect(resposta.body.error.fields)
+      .toEqual(expect.arrayContaining([
+        expect.objectContaining({ path: 'dataPublicacao.mes' })
+      ]));
+  });
+
+});
+
 const base = '/api/v1/references';
 
 const auth = (method, path = '', token = 'a') =>

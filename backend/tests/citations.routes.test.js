@@ -106,6 +106,29 @@ test("responde 422 quando o documento não passa no schema de referência", asyn
 });
 
 // teste 7
+test("responde 200 com chamada da jurisprudência pela jurisdição", async () => {
+  const response = await request(app)
+    .post("/api/v1/citations/preview")
+    .send({
+      fonte: {
+        documento: {
+          tipo: "jurisprudencia",
+          jurisdicao: "BRASIL",
+          tribunal: "Supremo Tribunal Federal",
+          tipoDocumento: "Recurso Extraordinário",
+          numeroProcesso: "313060/SP",
+          dataJulgamento: "julgado em 29 nov. 2005",
+          dataPublicacao: { ano: "2006" },
+        },
+      },
+    });
+
+  assert.equal(response.status, 200);
+  assert.equal(response.body.data.chamada.texto, "(Brasil, 2005)");
+  assert.equal(response.body.data.versaoNorma, "ABNT NBR 10520:2023");
+});
+
+// teste 8
 test("responde 422 quando o corpo tem campo extra (strict)", async () => {
   const response = await request(app)
     .post("/api/v1/citations/preview")

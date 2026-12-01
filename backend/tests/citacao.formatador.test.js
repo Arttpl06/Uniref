@@ -289,3 +289,82 @@ test("rejeita tipo de documento sem extrator de citação", () => {
     FonteNaoSuportadaError
   );
 });
+
+// teste 19
+test("jurisprudência entra pela jurisdição e pelo ano do julgamento (6.1.1.3)", () => {
+  assertCitacao(
+    {
+      tipo: "jurisprudencia",
+      jurisdicao: "BRASIL",
+      tribunal: "Supremo Tribunal Federal",
+      tipoDocumento: "Recurso Extraordinário",
+      numeroProcesso: "313060/SP",
+      dataJulgamento: "julgado em 29 nov. 2005",
+      tituloPublicacao: "Lex",
+      dataPublicacao: { ano: "2006" },
+    },
+    "(Brasil, 2005)"
+  );
+});
+
+// teste 20
+test("jurisprudência com expressão 'Julgada em:' mantém o ano do julgamento", () => {
+  assertCitacao(
+    {
+      tipo: "jurisprudencia",
+      jurisdicao: "BRASIL",
+      tribunal: "Superior Tribunal de Justiça",
+      tipoDocumento: "Súmula",
+      numeroProcesso: "nº 333",
+      dataJulgamento: "Julgada em: 30 mar. 2005",
+      dataPublicacao: { dia: "14", mes: "02", ano: "2007" },
+    },
+    "(Brasil, 2005)"
+  );
+});
+
+// teste 21
+test("converte jurisdição com parênteses e caixa mista na chamada", () => {
+  assertCitacao(
+    {
+      tipo: "jurisprudencia",
+      jurisdicao: "SÃO PAULO (Estado)",
+      tribunal: "Tribunal de Justiça",
+      tipoDocumento: "Decisão monocrática",
+      numeroProcesso: "nº 1",
+      dataJulgamento: "julgado em 14 out. 2025",
+    },
+    "(São Paulo (Estado), 2025)"
+  );
+});
+
+// teste 22
+test("mantém preposições em minúsculas na chamada da jurisdição", () => {
+  assertCitacao(
+    {
+      tipo: "jurisprudencia",
+      jurisdicao: "RIO GRANDE DO SUL",
+      tribunal: "Tribunal de Justiça do Estado do Rio Grande do Sul",
+      tipoDocumento: "Súmula",
+      numeroProcesso: "nº 123",
+      dataJulgamento: "julgado em 10 mai. 2024",
+    },
+    "(Rio Grande do Sul, 2024)"
+  );
+});
+
+// teste 21
+test("jurisprudência sem data de julgamento usa o ano da publicação", () => {
+  assertCitacao(
+    {
+      tipo: "jurisprudencia",
+      jurisdicao: "BRASIL",
+      tribunal: "Superior Tribunal de Justiça",
+      tipoDocumento: "Súmula",
+      numeroProcesso: "nº 333",
+      dataJulgamento: null,
+      dataPublicacao: { ano: "[2007]" },
+    },
+    "(Brasil, [2007])"
+  );
+});

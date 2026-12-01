@@ -64,6 +64,90 @@ Exemplo fictício. Perfil normativo é fixado pelo servidor no escopo final; usu
 
 O motor de livro está em `backend/src/domain/formatters/` (`livro.js`, `helpers.js`, `index.js`, `version.js`). Ele recebe o documento já validado e devolve `{textoPuro, segmentos, avisos, versaoNorma, versaoFormatador, perfilInstitucional}`. A concatenação de `segmentos[].texto` é exatamente `textoPuro`. Apenas o título recebe `destaque: "negrito"`; na entrada pelo título (autoria desconhecida), todos os segmentos usam `destaque: "nenhum"`.
 
+## Entrada de jurisprudência
+
+```json
+{
+  "tipo": "jurisprudencia",
+  "jurisdicao": "BRASIL",
+  "tribunal": "Supremo Tribunal Federal",
+  "orgaoJulgador": "2. Turma",
+  "tipoDocumento": "Recurso Extraordinário",
+  "numeroProcesso": "313060/SP",
+  "ementa": {
+    "inclusao": "resumida",
+    "texto": "Leis 10.927/91 e 11.262 do município de São Paulo"
+  },
+  "vara": null,
+  "partes": "Recorrente: Banco do Estado de São Paulo S/A – BANESPA. Recorrido: Município de São Paulo",
+  "relator": "Relatora: Min. Ellen Gracie",
+  "dataJulgamento": "julgado em 29 nov. 2005",
+  "tituloPublicacao": "Lex",
+  "subtituloPublicacao": "jurisprudência do Supremo Tribunal Federal",
+  "localPublicacao": "São Paulo",
+  "editora": null,
+  "volumeAno": "28",
+  "numeroPublicacao": "327",
+  "paginaInicial": "226",
+  "paginaFinal": "230",
+  "dataPublicacao": { "dia": null, "mes": null, "ano": "2006" },
+  "online": false,
+  "url": null,
+  "dataAcesso": null,
+  "notas": null
+}
+```
+
+Obrigatórios: `jurisdicao`, `tribunal`, `tipoDocumento` e `numeroProcesso`. Os demais são opcionais e aceitos como `null` ou string vazia. `tituloPublicacao` é opcional porque a norma admite a forma `local: editora, ano` sem veículo (ex.: `Brasília, DF: Superior Tribunal de Justiça, [2007]`).
+
+### Regras de consistência da jurisprudência (422 quando violadas)
+
+- `ementa.inclusao`: `nao` (sem ementa), `completa` (transcrita sem colchetes) ou `resumida` (o motor acrescenta `[...]`). Com `completa` ou `resumida`, `texto` é obrigatório; com `nao`, deve ser `null`.
+- `dataPublicacao` tem três campos de escrita independentes: `dia`, `mes` e `ano`. `ano` é obrigatório se `dia` ou `mes` forem preenchidos; `mes` é obrigatório se `dia` for preenchido. Mês 1–12, dia 1–31 e data real válida quando os três estão presentes. O ano aceita texto livre normativo (`2006`, `[2007]`, `[1969?]`, `[197-]`, `[18--]`, `c1993`).
+- `dataJulgamento` é texto livre com a expressão introdutória escolhida pelo usuário. A NBR 6023:2025, 7.11.3, exige `julgado em` (minúsculo, sem dois-pontos) e os exemplos da norma ligam relator e data por **vírgula**: `Relatora: Min. Ellen Gracie, julgado em 29 nov. 2005.` O motor preserva o texto digitado e insere essa vírgula quando ambos os campos existem. O ano da citação é extraído dele, com fallback para `dataPublicacao.ano`.
+- `url` aceita somente `http`/`https`. `online = true` exige `url` e `dataAcesso` (ISO `AAAA-MM-DD`); com `online = false`, ambos devem ser `null`.
+- Rótulos de publicação (`v.`, `n.`, `p.`) são acrescentados pelo motor quando o usuário informa só número (`28` → `v. 28`, `327` → `n. 327`). Rótulos já escritos na forma normativa (`ano 82`, `n. 327`, `p. 226`) são preservados, sem duplicação. O Anexo B da norma registra `n.` como abreviatura de número; `nº` é reservado ao número do processo, como em `Súmula n° 333`.
+
+### Mapeamento do formulário de jurisprudência (`documentacao/formularios/jurisprudencia.md`)
+
+| Campo do formulário | Valor enviado |
+|---|---|
+| Jurisdição | `jurisdicao` |
+| Nome da corte ou tribunal + Órgão julgador | `tribunal` + `orgaoJulgador` (o motor monta `Tribunal (Órgão).`) |
+| Tipo de documento jurídico | `tipoDocumento` |
+| Número do processo | `numeroProcesso` |
+| Incluir Ementa? | `ementa: { inclusao: "nao" \| "completa" \| "resumida", texto }` |
+| Vara / Partes / Relator | `vara`, `partes`, `relator` |
+| Data de julgamento | `dataJulgamento` (texto livre com a expressão) |
+| Título / Subtítulo / Local / Editora da Publicação | `tituloPublicacao`, `subtituloPublicacao`, `localPublicacao`, `editora` |
+| Volume/Ano / Nº da Publicação / Página Inicial / Página Final | `volumeAno`, `numeroPublicacao`, `paginaInicial`, `paginaFinal` (texto livre) |
+| Data da Publicação (Dia/Mês/Ano) | `dataPublicacao: { dia, mes, ano }` (strings) |
+| On-Line? / Endereço (URL) / Data do acesso | `online`, `url`, `dataAcesso` |
+| Notas complementares | `notas` |
+
+### Saída de prévia da jurisprudência
+
+```json
+{
+  "data": {
+    "textoPuro": "BRASIL. Supremo Tribunal Federal (2. Turma). Recurso Extraordinário 313060/SP. Leis 10.927/91 e 11.262 do município de São Paulo [...]. Recorrente: Banco do Estado de São Paulo S/A – BANESPA. Recorrido: Município de São Paulo. Relatora: Min. Ellen Gracie, julgado em 29 nov. 2005. Lex: jurisprudência do Supremo Tribunal Federal, São Paulo, v. 28, n. 327, p. 226-230, 2006.",
+    "segmentos": [
+      { "texto": "BRASIL.", "destaque": "negrito" },
+      { "texto": " ", "destaque": "nenhum" },
+      { "texto": "Supremo Tribunal Federal (2. Turma).", "destaque": "negrito" },
+      { "texto": " ", "destaque": "nenhum" },
+      { "texto": "Recurso Extraordinário", "destaque": "nenhum" }
+    ],
+    "avisos": [],
+    "versaoNorma": "ABNT NBR 6023:2025",
+    "versaoFormatador": "0.2.0",
+    "perfilInstitucional": null
+  }
+}
+```
+
+Diferente do livro, o negrito recai sobre **jurisdição, tribunal/órgão julgador e número do processo** (quadro 22 do Guia de Mudanças), não sobre o título da publicação. Cada segmento traz `{ texto, destaque }`, com `destaque` limitado a `negrito` ou `nenhum`; a concatenação de **todos** os segmentos é exatamente `textoPuro` (a lista acima é ilustrativa).
+
 ### Mapeamento do formulário de livros (`frontend/src/pages/livros.jsx`) para o contrato
 
 | Campo do formulário | Valor enviado |

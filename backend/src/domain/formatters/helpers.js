@@ -330,6 +330,16 @@ export function formatDataPublicacao(dataIso) {
 
 export const formatDataAcesso = formatDataPublicacao;
 
+// Mês abreviado + ano (8.6.2 e 8.6.3), para datas parciais de publicação.
+export function formatMesAno(mes, ano) {
+  const indice = Number(mes) - 1;
+  const textoAno = String(ano ?? "").trim();
+  if (!Number.isInteger(indice) || indice < 0 || indice > 11 || !textoAno) {
+    return null;
+  }
+  return `${MESES[indice]} ${textoAno}`;
+}
+
 // 8.3: "3" vira "3. ed."; texto já formatado é preservado.
 export function formatEdicao(valor) {
   const text = String(valor ?? "").trim();

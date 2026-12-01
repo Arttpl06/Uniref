@@ -29,7 +29,7 @@ A norma distingue citações curtas de até três linhas e longas com mais de tr
 
 ## Arquitetura e algoritmo
 
-Um motor geral da NBR 10520 e um extrator de metadados por tipo de documento. As regras de chamada (6.1.1 a 6.1.4) não dependem do tipo: ele só define de onde saem responsabilidade, data e título. `extrairFonteLivro` atende livro; novos tipos entram com um extrator novo e o núcleo permanece o mesmo. Tipo sem extrator responde 422 `FONTE_NAO_SUPORTADA`.
+Um motor geral da NBR 10520 e um extrator de metadados por tipo de documento. As regras de chamada (6.1.1 a 6.1.4) não dependem do tipo: ele só define de onde saem responsabilidade, data e título. `extrairFonteLivro` atende livro; `extrairFonteJurisprudencia` atende decisões judiciais; novos tipos entram com um extrator novo e o núcleo permanece o mesmo. Tipo sem extrator responde 422 `FONTE_NAO_SUPORTADA`.
 
 1. Validar a fonte e os metadados com o schema compartilhado.
 2. Extrair as entradas de responsabilidade, o ano e o título — nunca fazer parsing de `textoPuro`.
@@ -49,6 +49,7 @@ As funções de citação não dependem de HTTP ou banco. Compartilhar a extraç
 | Autoria desconhecida | Entrada pelo título com `[...]` conforme 6.1.1.4 |
 | Sobrenome composto | Assaf Neto, La Torre e Del Bianco preservados |
 | Ano não convencional | `[1969?]` e `c1993` preservados |
+| Jurisprudência | Chamada pela jurisdição em maiúsculas e minúsculas, com o ano do julgamento (`(Brasil, 2005)`);
 
 Fora da cobertura: homônimos (6.1.5), mesmo autor e ano com a/b (6.1.6), vários documentos na mesma chamada (6.1.7 e 6.1.8), apud (7.3) e citação direta. A ausência de um gerenciador do trabalho completo impede garantir correspondência automática de sufixos autor/ano em toda a bibliografia.
 

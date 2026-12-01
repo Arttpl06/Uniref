@@ -36,7 +36,7 @@ Cada item de lista dinâmica precisa vir completo: um autor `person` exige o nom
   - `livro.js`: composição da referência de livro.
   - `helpers.js`: autores, datas, edição, publicação, descrição física, suporte, série, acesso e pontuação.
   - `version.js`: `versaoNorma` e `versaoFormatador`.
-- Testes: `cd shared && node --test schemas/livro.test.js` (53 casos) e `cd backend && npm test` (38 casos do motor de referências, 5 de domínio, 19 de autenticação e 25 de citações).
+- Testes: `cd shared && node --test schemas/livro.test.js schemas/jurisprudencia.test.js` (53 + 26 casos) e `cd backend && npm test` (38 casos do motor de livro, 20 do motor de jurisprudência, 5 de domínio, 19 de autenticação e 31 de citações).
 - Cobertura desta etapa: autoria pessoal e institucional, subordinação, autoria desconhecida, 1 a 4+ autores, `et al.`, qualificação de organizador/editor/compilador, título e subtítulo, outra responsabilidade, edição, local, editora, ano livre, páginas/volumes/folhas, suporte eletrônico com detalhe de páginas, série, nota, URL e data de acesso.
 - Decisões de formatação:
   - Apenas o título recebe negrito; o subtítulo não.
@@ -49,6 +49,23 @@ Cada item de lista dinâmica precisa vir completo: um autor `person` exige o nom
   - Descrição física (8.7.2): valor já com rótulo em qualquer posição é preservado sem duplicar (`326 p.`, `5 v. em 3`, `p. 1-90`); sem rótulo, ele é anexado (`326` → `326 p.`). O motor não reordena o que o usuário escreveu.
   - Suporte eletrônico (7.2.1, 8.7.1): rótulos normativos `CD-ROM`, `DVD`, `disco blu-ray`/`discos blu-ray` (plural na quantidade, como em `3 discos blu-ray (615 min)`); `E-book` nunca leva quantidade (`E-book.`, `E-book (213 p.).`). Quando há páginas/volumes/folhas e o suporte não é `nenhum`, a descrição física entra como detalhe entre parênteses: `1 CD-ROM (p. 1-90).`, `E-book (213 p.).`. Sem suporte eletrônico, a descrição fica como elemento próprio.
   - Avisos (`avisos`) existem para o motor usado sem o schema (API direta): `AUTORES_AUSENTES` (autoria conhecida sem autores → entrada pelo título), `ABREVIACAO_IGNORADA`, `EBOOK_QUANTIDADE_IGNORADA`, `ONLINE_INCOMPLETO`, `AUTORES_IGNORADOS_DESCONHECIDA`, `RESPONSABILIDADE_IGNORADA_DESCONHECIDA`.
+
+### Jurisprudência (implementado, aguardando homologação)
+
+- Entrada validada por `shared/schemas/jurisprudencia.js` e registrada no `discriminatedUnion` de `shared/schemas/reference.js`.
+- Motor em `backend/src/domain/formatters/jurisprudencia.js`, registrado em `index.js`.
+- Extrator de citação em `backend/src/domain/citations/fonte.js` (`extrairFonteJurisprudencia`), registrado em `citations/index.js`.
+- Testes: `shared/schemas/jurisprudencia.test.js` (26 casos) e `backend/tests/jurisprudencia.formatador.test.js` (20 casos).
+- Cobertura: jurisdição, tribunal/órgão julgador, tipo e número do processo, ementa completa/resumida com `[...]`, vara/unidade, partes, relator, data de julgamento em texto livre, dados da publicação (título, subtítulo, local, editora, volume/ano, número, páginas e data parcial), acesso online e notas.
+- Decisões de formatação:
+  - Conforme o quadro 22 do Guia de Mudanças, negrito em jurisdição, tribunal/órgão julgador e número do processo — não no título da publicação.
+  - O órgão julgador vai dentro do mesmo elemento do tribunal: `Supremo Tribunal Federal (2. Turma).`
+  - Rótulos de publicação seguem os exemplos normativos com o rótulo **antes** do valor (`v. 28`, `n. 327`, `p. 226-230`), diferente da descrição física de livro (`326 p.`, item 8.7.2). A regra de detecção/preservação é a mesma de `formatNumeracaoPaginas`: rótulo já escrito pelo usuário (`ano 82`, `n. 327`, `p. 226`) não é duplicado.
+  - `Página Inicial` e `Página Final` formam um único elemento com um só `p.`.
+  - `Data da Publicação` tem três campos de escrita independentes: dia + mês + ano viram `14 fev. 2007`; mês + ano viram `fev. 2007`; somente ano é preservado (`2006`, `[2007]`, `[197-]`).
+  - `dataJulgamento` continua como texto livre com a expressão introdutória escolhida pelo usuário. Quando há relator e data, o motor os une por **vírgula**, conforme os exemplos da própria NBR 6023:2025 (7.11.3): `Relatora: Min. Ellen Gracie, julgado em 29 nov. 2005.`
+  - `tituloPublicacao` é opcional: a norma admite `Brasília, DF: Superior Tribunal de Justiça, [2007].` sem veículo impresso (7.11.4, exemplos rotulados "Elementos essenciais").
+  - Chamada da citação: `(Brasil, 2005)`. Decisão de projeto adotada por analogia a 6.1.1.3 (a NBR 10520:2023 não traz exemplo de decisão judicial): jurisdição em maiúsculas e minúsculas, ano do julgamento com fallback para `dataPublicacao.ano` e preservação dos colchetes do ano presumido.
 
 Pendências conhecidas:
 
@@ -103,8 +120,9 @@ A interface deve mostrar os limites reais de cobertura. “Página web” é uma
 | AB08 | Datas — 8.6 | Representação exata e casos especiais explícitos | Data completa, ano e casos aproximados antes de liberá-los |
 | AB09 | Destaque uniforme — 6.7 | Política fixa de negrito no perfil inicial, respeitando exceções | Comparar visualização e clipboard rico |
 | AB10 | Endereço e acesso — 6.6 | URL e data de acesso nos tipos online | Validar data e protocolo sem fazer fetch |
+| AB11 | Jurisprudência — 7.11.3 e 7.11.4 | Estratégia `jurisprudencia`, com extrator de citação próprio | Acórdão e súmula impressos e online, ementa completa/resumida, datas parciais |
 
-Status: AB02 (livro) implementado no motor e coberto por testes, aguardando homologação; as demais linhas continuam **a implementar e homologar**. Esta matriz não constitui certificação e não esgota a norma. Criar novos casos para cada exceção encontrada. Os números das seções indicam onde revisar; não autorizam supor que um único template cobre toda a seção.
+Status: AB02 (livro) e AB11 (jurisprudência) implementados no motor e cobertos por testes, aguardando homologação; as demais linhas continuam **a implementar e homologar**. Esta matriz não constitui certificação e não esgota a norma. Criar novos casos para cada exceção encontrada. Os números das seções indicam onde revisar; não autorizam supor que um único template cobre toda a seção.
 
 ## Como construir o corpus
 

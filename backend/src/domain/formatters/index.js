@@ -1,4 +1,5 @@
 import { formatLivro } from "./livro.js";
+import { formatJurisprudencia } from "./jurisprudencia.js";
 
 export class TipoDeReferenciaNaoSuportadoError extends Error {
   constructor(tipo) {
@@ -11,6 +12,7 @@ export class TipoDeReferenciaNaoSuportadoError extends Error {
 
 const formatadores = {
   livro: formatLivro,
+  jurisprudencia: formatJurisprudencia,
 };
 
 export const TIPOS_DE_REFERENCIA_SUPORTADOS = Object.freeze(
@@ -30,4 +32,4 @@ export function formatReferencia(documento, perfil = {}) {
   return formatador(documento, perfil);
 }
 
-export { formatLivro };
+export { formatLivro, formatJurisprudencia };

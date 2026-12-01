@@ -1,4 +1,4 @@
-import { extrairFonteLivro } from "./fonte.js";
+import { extrairFonteLivro, extrairFonteJurisprudencia } from "./fonte.js";
 import { formatarChamada } from "./chamada.js";
 import { VERSAO_FORMATADOR, VERSAO_NORMA } from "./version.js";
 
@@ -13,6 +13,7 @@ export class FonteNaoSuportadaError extends Error {
 
 const extratores = {
   livro: extrairFonteLivro,
+  jurisprudencia: extrairFonteJurisprudencia,
 };
 
 export const TIPOS_DE_FONTE_SUPORTADOS = Object.freeze(
@@ -38,4 +39,4 @@ export function formatarCitacao(documento) {
   };
 }
 
-export { extrairFonteLivro };
+export { extrairFonteLivro, extrairFonteJurisprudencia };

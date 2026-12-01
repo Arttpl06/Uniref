@@ -1,4 +1,7 @@
-import { ehArtigoInicial, splitNomePessoa } from "../formatters/helpers.js";
+import {
+  ehArtigoInicial,
+  splitNomePessoa,
+} from "../formatters/helpers.js";
 
 // Conta grupos vocálicos (sequências de vogais) para reconhecer monossílabos
 // na entrada pelo título (6.1.1.4 d): "Nos canaviais [...]".
@@ -36,6 +39,72 @@ export function formatarEntradaTitulo(titulo) {
   }
 
   return `${primeira} [...]`;
+}
+
+// A referência exige a jurisdição em letras maiúsculas (7.11.3), mas a
+// chamada da citação usa letras maiúsculas e minúsculas (6.1.1.2):
+// "(Brasil, 1995)" no exemplo de 6.1.1.3 — não "(BRASIL, 1995)".
+// O campo é normalizado pelo formatador, então converte sempre — inclusive
+// quando o usuário digita "SÃO PAULO (Estado)", que tem minúsculas dentro
+// dos parênteses e antes passava intacto para a chamada.
+// Palavras que permanecem em minúsculas no meio do nome (artigos e
+// preposições), para não gerar "Rio Grande Do Sul" (6.1.1.2).
+const PALAVRAS_MINUSCULAS = new Set([
+  "a", "as", "o", "os", "de", "do", "da", "dos", "das", "e", "em", "no", "na",
+  "nos", "nas", "por", "para", "com",
+]);
+
+function entradaJurisdicao(valor) {
+  const texto = String(valor ?? "").trim();
+  if (!texto) return "";
+
+  const minusculas = texto.toLocaleLowerCase("pt-BR");
+
+  return minusculas
+    .split(" ")
+    .map((palavra, indice) => {
+      const nucleo = palavra.replace(/[()]/g, "");
+      if (indice > 0 && PALAVRAS_MINUSCULAS.has(nucleo)) return palavra;
+
+      // "(estado)" deve virar "(Estado)" — a caixa corrente se aplica
+      // também ao conteúdo dos parênteses na chamada.
+      return palavra.replace(/[a-zà-ÿ]/g, (letra) =>
+        letra === palavra.match(/[a-zà-ÿ]/)?.[0]
+          ? letra.toLocaleUpperCase("pt-BR")
+          : letra
+      );
+    })
+    .join(" ");
+}
+
+// Extrai o ano de julgamento de um campo de texto livre como
+// "Julgado em: 15 mar. 2017" ou "julgado em 29 nov. 2005". Usa o último
+// grupo de quatro dígitos para não confundir com o dia.
+export function extrairAnoJulgamento(valor) {
+  const anos = String(valor ?? "").match(/\b\d{4}\b/g);
+  return anos?.at(-1) ?? null;
+}
+
+// A decisão judicial entra na chamada pela jurisdição, com o ano do julgamento.
+// O ano da publicação é usado como fallback e a notação entre colchetes
+// de 8.6.1.3 é preservada, como em 5.1 EXEMPLO 3 da própria NBR 10520.
+export function extrairFonteJurisprudencia(documento) {
+  const jurisdicao = String(documento.jurisdicao ?? "").trim();
+  const anoPublicacao = String(documento.dataPublicacao?.ano ?? "").trim();
+  const anoPresumido = anoPublicacao.match(/\[\s*\d{4}[^\]]*\]/)?.[0] ?? null;
+  const anoSimples = anoPublicacao.match(/\d{4}/)?.[0] ?? null;
+
+  return {
+    entradas: jurisdicao
+      ? [{ texto: entradaJurisdicao(jurisdicao), tipo: "instituicao" }]
+      : [],
+    ano: extrairAnoJulgamento(documento.dataJulgamento) ?? anoPresumido ?? anoSimples ?? "",
+    titulo:
+      String(documento.tituloPublicacao ?? "").trim() ||
+      String(documento.tipoDocumento ?? "").trim(),
+    quantidadeAutores: null,
+    abreviacao: false,
+  };
 }
 
 // Extrai metadados de um livro para a chamada da citação (6.1.1).

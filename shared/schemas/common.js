@@ -15,6 +15,7 @@ export const LIMITES = {
   numeracao: 100,
   suporteFisico: 100,
   serie: 200,
+  ementa: 5000,
 };
 
 // Converte string vazia ("" ou espaços) em null antes da validação.

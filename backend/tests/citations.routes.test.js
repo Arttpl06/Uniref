@@ -140,3 +140,109 @@ test("responde 422 quando o corpo tem campo extra (strict)", async () => {
   assert.equal(response.status, 422);
   assert.equal(response.body.error.code, "VALIDATION_ERROR");
 });
+
+
+const revistaValida = {
+  tipo: "revista",
+  modalidade: "fasciculoCompleto",
+  titulo: "Revista de Tecnologia",
+  localPublicacao: "Fortaleza",
+  editora: "Editora Exemplo",
+  volume: "12",
+  numero: "3",
+  dataPublicacao: "mar. 2025",
+};
+
+test("responde 200 para citação de fascículo completo", async () => {
+  const response = await request(app)
+    .post("/api/v1/citations/preview")
+    .send({
+      fonte: {
+        documento: revistaValida,
+      },
+    });
+
+  assert.equal(response.status, 200);
+
+  assert.equal(
+    response.body.data.chamada.texto,
+    "(Revista [...], 2025)"
+  );
+
+  assert.equal(
+    response.body.data.versaoNorma,
+    "ABNT NBR 10520:2023"
+  );
+});
+
+test("responde 422 para revista com dados inválidos", async () => {
+  const response = await request(app)
+    .post("/api/v1/citations/preview")
+    .send({
+      fonte: {
+        documento: {
+          ...revistaValida,
+          dataPublicacao: "",
+        },
+      },
+    });
+
+  assert.equal(response.status, 422);
+
+  assert.equal(
+    response.body.error.code,
+    "VALIDATION_ERROR"
+  );
+});
+
+test("bloqueia citação de coleção completa não homologada", async () => {
+  const response = await request(app)
+    .post("/api/v1/citations/preview")
+    .send({
+      fonte: {
+        documento: {
+          tipo: "revista",
+          modalidade: "colecaoCompleta",
+          titulo: "Revista de Tecnologia",
+          localPublicacao: "Fortaleza",
+          editora: "Editora Exemplo",
+          anoInicio: "2010",
+          encerrada: false,
+        },
+      },
+    });
+
+  assert.equal(response.status, 422);
+
+  assert.equal(
+    response.body.error.code,
+    "FONTE_NAO_SUPORTADA"
+  );
+});
+
+test("bloqueia citação de parte de coleção não homologada", async () => {
+  const response = await request(app)
+    .post("/api/v1/citations/preview")
+    .send({
+      fonte: {
+        documento: {
+          tipo: "revista",
+          modalidade: "parteColecao",
+          titulo: "Revista de Tecnologia",
+          localPublicacao: "Fortaleza",
+          editora: "Editora Exemplo",
+          anoInicio: "2010",
+          encerrada: false,
+          anoInicioConsultado: "2015",
+          anoFimConsultado: "2020",
+        },
+      },
+    });
+
+  assert.equal(response.status, 422);
+
+  assert.equal(
+    response.body.error.code,
+    "FONTE_NAO_SUPORTADA"
+  );
+});

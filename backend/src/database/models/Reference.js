@@ -23,7 +23,8 @@ Reference.init(
         'livro',
         'artigoPeriodico',
         'paginaWeb',
-        'trabalhoAcademico'
+        'trabalhoAcademico',
+        'revista'
       ),
       allowNull: false
     },
@@ -39,7 +40,7 @@ Reference.init(
     },
 
     autoria: {
-      type: DataTypes.ENUM('conhecida', 'desconhecida'),
+      type: DataTypes.ENUM('conhecida', 'desconhecida', 'naoAplicavel'),
       allowNull: false
     },
 

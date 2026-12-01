@@ -130,11 +130,26 @@ export function extrairFonteLivro(documento) {
     }
   }
 
+
   return {
     entradas,
     ano: String(documento.anoPublicacao ?? "").trim(),
     titulo: String(documento.titulo ?? "").trim(),
     quantidadeAutores: documento.quantidadeAutores,
     abreviacao: documento.abreviacao === true,
+  };
+}
+
+export function extrairFonteRevista(documento) {
+  const ano = documento.dataPublicacao.match(
+    /[1-9]\d{3}$/
+  )?.[0];
+
+  return {
+    entradas: [],
+    ano,
+    titulo: documento.titulo.trim(),
+    quantidadeAutores: null,
+    abreviacao: false
   };
 }

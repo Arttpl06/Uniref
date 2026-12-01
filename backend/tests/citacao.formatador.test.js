@@ -368,3 +368,85 @@ test("jurisprudência sem data de julgamento usa o ano da publicação", () => {
     "(Brasil, [2007])"
   );
 });
+
+
+const revistaCitacao = {
+  tipo: "revista",
+  modalidade: "fasciculoCompleto",
+  titulo: "Revista de Tecnologia",
+  localPublicacao: "Fortaleza",
+  editora: "Editora Exemplo",
+  volume: "12",
+  numero: "3",
+  dataPublicacao: "mar. 2025"
+};
+
+test("citação de fascículo completo", () => {
+  assertCitacao(
+    revistaCitacao,
+    "(Revista [...], 2025)"
+  );
+});
+
+test("revista com título de uma palavra", () => {
+  assertCitacao(
+    {
+      ...revistaCitacao,
+      titulo: "Veja"
+    },
+    "(Veja, 2025)"
+  );
+});
+
+test("revista com título iniciado por artigo", () => {
+  assertCitacao(
+    {
+      ...revistaCitacao,
+      titulo: "A Ciência Moderna"
+    },
+    "(A Ciência [...], 2025)"
+  );
+});
+
+test("revista com título iniciado por monossílabo", () => {
+  assertCitacao(
+    {
+      ...revistaCitacao,
+      titulo: "Nos Caminhos da História"
+    },
+    "(Nos Caminhos [...], 2025)"
+  );
+});
+
+test("extrai o ano de uma data completa", () => {
+  assertCitacao(
+    {
+      ...revistaCitacao,
+      dataPublicacao: "15 mar. 2025"
+    },
+    "(Revista [...], 2025)"
+  );
+});
+
+test("extrai o ano de um período de meses", () => {
+  assertCitacao(
+    {
+      ...revistaCitacao,
+      dataPublicacao: "jan./mar. 2025"
+    },
+    "(Revista [...], 2025)"
+  );
+});
+
+test("bloqueia coleção ainda não homologada", () => {
+  assert.throws(
+    () => formatarCitacao({
+      tipo: "revista",
+      modalidade: "colecaoCompleta",
+      titulo: "Revista de Tecnologia",
+      anoInicio: "2010",
+      encerrada: false
+    }),
+    FonteNaoSuportadaError
+  );
+});

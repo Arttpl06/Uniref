@@ -14,7 +14,8 @@ const tipos = [
   'livro',
   'artigoPeriodico',
   'paginaWeb',
-  'trabalhoAcademico'
+  'trabalhoAcademico',
+  'revista'
 ];
 
 const inteiroQuery = (max) => z.string()
@@ -84,10 +85,19 @@ function prepararPersistencia(documento) {
   return {
     tipo,
     titulo,
-    autoria,
-    quantidadeAutores,
+
+    autoria: tipo === 'revista'
+      ? 'naoAplicavel'
+      : autoria,
+
+    quantidadeAutores: tipo === 'revista'
+      ? null
+      : quantidadeAutores,
+
     metadata,
+
     ...formatReferencia(documento),
+
     schemaVersion: 1
   };
 }
@@ -132,9 +142,16 @@ function resultadoSalvo(ref) {
 
 // Reconstruir os dados bibliográficos originais
 function documentoOriginal(ref) {
+  if (ref.tipo === 'revista') {
+    return {
+      ...ref.metadata,
+      tipo: ref.tipo,
+      titulo: ref.titulo
+    };
+  }
+
   return {
     ...ref.metadata,
-
     tipo: ref.tipo,
     titulo: ref.titulo,
     autoria: ref.autoria,
@@ -207,8 +224,7 @@ export async function salvarReferencia(usuarioId, chave, dados) {
         idempotencyKey: chaveNormalizada,
         requestHash
       },
-      documento.autores
-    );
+      documento.autores ?? []);
 
     return {
       status: 201,
@@ -313,12 +329,11 @@ export async function editarReferencia(usuarioId, id, dados) {
   const repo = await import('./references.repository.js');
 
   const resultado = await repo.updateReferenceWithAuthors(
-    usuarioId,
-    id,
-    version,
-    prepararPersistencia(documento),
-    documento.autores
-  );
+  usuarioId,
+  id,
+  version,
+  prepararPersistencia(documento),
+  documento.autores ?? []);
 
   if (resultado.status === 404) {
     throw naoEncontrada();

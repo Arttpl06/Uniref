@@ -1,4 +1,4 @@
-import { extrairFonteLivro, extrairFonteJurisprudencia } from "./fonte.js";
+import { extrairFonteLivro, extrairFonteJurisprudencia, extrairFonteRevista } from "./fonte.js";
 import { formatarChamada } from "./chamada.js";
 import { VERSAO_FORMATADOR, VERSAO_NORMA } from "./version.js";
 
@@ -14,6 +14,7 @@ export class FonteNaoSuportadaError extends Error {
 const extratores = {
   livro: extrairFonteLivro,
   jurisprudencia: extrairFonteJurisprudencia,
+  revista: extrairFonteRevista
 };
 
 export const TIPOS_DE_FONTE_SUPORTADOS = Object.freeze(
@@ -31,6 +32,12 @@ export function formatarCitacao(documento) {
     throw new FonteNaoSuportadaError(tipo);
   }
 
+  if (tipo === "revista" &&documento.modalidade !== "fasciculoCompleto") {
+  throw new FonteNaoSuportadaError(
+    `revista/${documento.modalidade}`
+  );
+}
+
   return {
     chamada: formatarChamada(extrator(documento)),
     avisos: [],
@@ -39,4 +46,4 @@ export function formatarCitacao(documento) {
   };
 }
 
-export { extrairFonteLivro, extrairFonteJurisprudencia };
+export { extrairFonteLivro, extrairFonteJurisprudencia, extrairFonteRevista };

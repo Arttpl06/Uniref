@@ -489,3 +489,227 @@ describe('CRUD de referências (repository e Firebase simulados)', () => {
   });
 
 });
+
+const revistaBase = {
+  tipo: 'revista',
+  titulo: 'Revista de Tecnologia',
+  localPublicacao: 'Fortaleza',
+  editora: 'Editora Exemplo'
+};
+
+const colecaoCompleta = {
+  ...revistaBase,
+  modalidade: 'colecaoCompleta',
+  anoInicio: '2010',
+  encerrada: false
+};
+
+const parteColecao = {
+  ...revistaBase,
+  modalidade: 'parteColecao',
+  anoInicio: '2010',
+  encerrada: false,
+  anoInicioConsultado: '2015',
+  anoFimConsultado: '2020'
+};
+
+const fasciculoCompleto = {
+  ...revistaBase,
+  modalidade: 'fasciculoCompleto',
+  volume: '12',
+  numero: '3',
+  dataPublicacao: 'mar. 2025'
+};
+
+const revistas = [
+  colecaoCompleta,
+  parteColecao,
+  fasciculoCompleto
+];
+
+describe('CRUD de revistas', () => {
+
+  test.each(revistas)(
+    'gera prévia de $modalidade',
+    async (revista) => {
+      const resposta = await request(app)
+        .post(base + '/preview')
+        .send(revista);
+
+      expect(resposta.status).toBe(200);
+
+      expect(resposta.body.data.textoPuro)
+        .toContain('REVISTA DE TECNOLOGIA');
+
+      expect(repository.createReferenceWithAuthors)
+        .not.toHaveBeenCalled();
+
+      expect(verifyIdToken)
+        .not.toHaveBeenCalled();
+    }
+  );
+
+  test.each(revistas)(
+    'realiza o CRUD de $modalidade',
+    async (revista) => {
+
+      // Salvar
+      const criada = await salvar(randomUUID(), revista);
+
+      expect(criada.status).toBe(201);
+      expect(criada.body.data.tipo).toBe('revista');
+      expect(criada.body.data.version).toBe(1);
+
+      const id = criada.body.data.id;
+      const path = '/' + id;
+
+      // Verificar a persistência
+      const registro = registros.get(id);
+
+      expect(registro.autoria).toBe('naoAplicavel');
+      expect(registro.quantidadeAutores).toBeNull();
+      expect(registro.autores).toEqual([]);
+
+      // Consultar
+      const consulta = await auth('get', path);
+
+      expect(consulta.status).toBe(200);
+
+      const documento = consulta.body.data.documento;
+
+      expect(documento.modalidade)
+        .toBe(revista.modalidade);
+
+      expect(documento).not.toHaveProperty('autoria');
+      expect(documento).not.toHaveProperty('autores');
+      expect(documento).not.toHaveProperty('quantidadeAutores');
+
+      // Editar
+      const editada = await auth('put', path).send({
+        ...documento,
+        titulo: 'Revista Atualizada',
+        version: 1
+      });
+
+      expect(editada.status).toBe(200);
+      expect(editada.body.data.version).toBe(2);
+
+      expect(editada.body.data.textoPuro)
+        .toContain('REVISTA ATUALIZADA');
+
+      // Conflito de versão
+      const conflito = await auth('put', path).send({
+        ...documento,
+        version: 1
+      });
+
+      expect(conflito.status).toBe(409);
+
+      // Excluir
+      const excluida = await auth('delete', path);
+
+      expect(excluida.status).toBe(204);
+
+      // Confirmar exclusão
+      expect(
+        (await auth('get', path)).status
+      ).toBe(404);
+    }
+  );
+
+  test('filtra revistas sem retornar livros', async () => {
+    await salvar(randomUUID(), livroValido);
+
+    for (const revista of revistas) {
+      expect(
+        (await salvar(randomUUID(), revista)).status
+      ).toBe(201);
+    }
+
+    const resposta = await auth(
+      'get',
+      '?type=revista'
+    );
+
+    expect(resposta.status).toBe(200);
+
+    expect(resposta.body.pagination.total).toBe(3);
+
+    expect(
+      resposta.body.data.every(
+        referencia => referencia.tipo === 'revista'
+      )
+    ).toBe(true);
+  });
+
+  test('respeita o isolamento entre usuários', async () => {
+    const criada = await salvar(
+      randomUUID(),
+      colecaoCompleta
+    );
+
+    expect(criada.status).toBe(201);
+
+    const path = '/' + criada.body.data.id;
+
+    expect(
+      (await auth('get', path, 'b')).status
+    ).toBe(404);
+
+    expect(
+      (await auth('put', path, 'b').send({
+        ...colecaoCompleta,
+        version: 1
+      })).status
+    ).toBe(404);
+
+    expect(
+      (await auth('delete', path, 'b')).status
+    ).toBe(404);
+  });
+
+  test('respeita a idempotência das revistas', async () => {
+    const chave = randomUUID();
+
+    const primeira = await salvar(
+      chave,
+      colecaoCompleta
+    );
+
+    expect(primeira.status).toBe(201);
+
+    const segunda = await salvar(
+      chave,
+      colecaoCompleta
+    );
+
+    expect(segunda.status).toBe(200);
+
+    expect(segunda.body.data)
+      .toEqual(primeira.body.data);
+
+    const conflito = await salvar(chave, {
+      ...colecaoCompleta,
+      titulo: 'Outra Revista'
+    });
+
+    expect(conflito.status).toBe(409);
+
+    expect(repository.createReferenceWithAuthors)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  test('rejeita campos de autoria enviados pelo cliente', async () => {
+    const resposta = await salvar(randomUUID(), {
+      ...colecaoCompleta,
+      autoria: 'naoAplicavel',
+      autores: []
+    });
+
+    expect(resposta.status).toBe(422);
+
+    expect(repository.createReferenceWithAuthors)
+      .not.toHaveBeenCalled();
+  });
+
+});

@@ -10,6 +10,7 @@ import InicioPage from './pages/inicoPage.jsx'
 import Dicionarios from './pages/dicionarios.jsx'
 import RelatorioTec from './pages/relatorioTecnico.jsx'
 import DisertacaoTese from './pages/disertacoesTeses.jsx'
+import Revista from './pages/revista.jsx'
 import Ref from './pages/Ref.jsx'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext.jsx'
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')).render(
             <Route path="/Enciclopédias" element={<Dicionarios />} />
             <Route path="/Relatório Técnico" element={<RelatorioTec />} />
             <Route path="/Teses, Dissertações e TCC's" element={<DisertacaoTese />} />
+            <Route path="/Revistas" element={<Revista />} />
           </Route>
         </Routes>
       </BrowserRouter>

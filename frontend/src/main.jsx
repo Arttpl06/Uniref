@@ -36,7 +36,6 @@ createRoot(document.getElementById('root')).render(
             <Route path="/Enciclopédias" element={<Dicionarios />} />
             <Route path="/Relatório Técnico" element={<RelatorioTec />} />
             <Route path="/Teses, Dissertações e TCC's" element={<DisertacaoTese />} />
-            <Route path="/Revistas" element={<Revista />} />
           </Route>
         </Routes>
       </BrowserRouter>

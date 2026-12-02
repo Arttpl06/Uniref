@@ -60,7 +60,7 @@ export default function LoginPage(){
             <h2 className="text-white">Gerador de Referências ABNT</h2>
             </div>
             <form className={styles.card} onSubmit={handleSubmit}>
-                <h3 className="mb-4">Acesse sua conta Unifor</h3>
+                <h3 className="mb-2">Acesse sua conta Unifor</h3>
                 <h5 className="text-start mt-5">Email:</h5>
                 <Input
                     tipo='email'

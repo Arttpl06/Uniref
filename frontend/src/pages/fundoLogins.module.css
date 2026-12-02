@@ -1,28 +1,16 @@
 .fundo {
     display: grid;
-    grid-template-columns: 4fr 1fr 1fr;
-    justify-content: center;
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    background-color: #044CF4;
-    height: 100vh;
+    justify-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
-}
-
-.logoUnifor {
-    height: 24vh;
-    width: 22vh;
-    margin-bottom: 2vh;
-}
-
-.simbolos {
-    display: flex;
-    flex-direction: row;
-    height: 8vh;
-    width: 8vh;
-    margin-top: 14vh;
-    margin-bottom: 10vh;
-    margin-left: 25vh;
-    margin-right: 2vh;
+    padding: clamp(20px, 5vh, 48px) clamp(20px, 4vw, 56px);
+    box-sizing: border-box;
+    background-color: #044CF4;
+    position: relative;
+    overflow: hidden;
 }
 
 .titulo {
@@ -30,6 +18,55 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin-left: 25vh;
-    margin-right: 2vh;
+    max-width: 100%;
+    text-align: center;
+}
+
+.logoUnifor {
+    height: clamp(110px, 20vh, 180px);
+    width: auto;
+    margin-bottom: 12px;
+}
+
+.fundo > div:last-child {
+    position: absolute;
+    left: clamp(20px, 4vw, 48px);
+    bottom: clamp(16px, 4vh, 40px);
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.simbolos {
+    height: clamp(28px, 4.5vh, 44px);
+    width: auto;
+    margin: 0;
+}
+
+@media (max-width: 720px) {
+    .fundo {
+        grid-template-columns: 1fr;
+        align-content: center;
+        gap: clamp(16px, 3vh, 24px);
+        padding: 24px 20px;
+    }
+
+    .logoUnifor {
+        height: clamp(64px, 12vh, 110px);
+        margin-bottom: 6px;
+    }
+
+    .titulo h1 {
+        font-size: 2rem;
+    }
+
+    .titulo h2 {
+        font-size: 1.1rem;
+    }
+
+    .fundo > div:last-child {
+        display: none;
+    }
 }

@@ -195,54 +195,113 @@ test("responde 422 para revista com dados inválidos", async () => {
   );
 });
 
-test("bloqueia citação de coleção completa não homologada", async () => {
+const colecaoRevista = {
+  tipo: "revista",
+  modalidade: "colecaoCompleta",
+  titulo: "Revista de Tecnologia",
+  localPublicacao: "Fortaleza",
+  editora: "Editora Exemplo",
+  anoInicio: "2010",
+  encerrada: false
+};
+
+const casosColecao = [
+  {
+    nome: "coleção em circulação",
+    documento: colecaoRevista,
+    esperado: "(Revista [...], 2010-)"
+  },
+  {
+    nome: "coleção encerrada",
+    documento: {
+      ...colecaoRevista,
+      encerrada: true,
+      anoFim: "2024"
+    },
+    esperado: "(Revista [...], 2010-2024)"
+  },
+  {
+    nome: "parte de coleção",
+    documento: {
+      ...colecaoRevista,
+      modalidade: "parteColecao",
+      anoInicioConsultado: "2015",
+      anoFimConsultado: "2020"
+    },
+    esperado: "(Revista [...], 2015-2020)"
+  },
+  {
+    nome: "parte de coleção de um único ano",
+    documento: {
+      ...colecaoRevista,
+      modalidade: "parteColecao",
+      anoInicioConsultado: "2015",
+      anoFimConsultado: "2015"
+    },
+    esperado: "(Revista [...], 2015)"
+  }
+];
+
+for (const caso of casosColecao) {
+  test(`responde 200 para ${caso.nome}`, async () => {
+    const response = await request(app)
+      .post("/api/v1/citations/preview")
+      .send({
+        fonte: {
+          documento: caso.documento
+        }
+      });
+
+    assert.equal(response.status, 200);
+
+    assert.equal(
+      response.body.data.chamada.texto,
+      caso.esperado
+    );
+
+    assert.equal(
+      response.body.data.versaoNorma,
+      "ABNT NBR 10520:2023"
+    );
+  });
+}
+
+test("rejeita coleção encerrada sem ano final", async () => {
   const response = await request(app)
     .post("/api/v1/citations/preview")
     .send({
       fonte: {
         documento: {
-          tipo: "revista",
-          modalidade: "colecaoCompleta",
-          titulo: "Revista de Tecnologia",
-          localPublicacao: "Fortaleza",
-          editora: "Editora Exemplo",
-          anoInicio: "2010",
-          encerrada: false,
-        },
-      },
+          ...colecaoRevista,
+          encerrada: true
+        }
+      }
     });
 
   assert.equal(response.status, 422);
-
   assert.equal(
     response.body.error.code,
-    "FONTE_NAO_SUPORTADA"
+    "VALIDATION_ERROR"
   );
 });
 
-test("bloqueia citação de parte de coleção não homologada", async () => {
+test("rejeita parte de coleção com período invertido", async () => {
   const response = await request(app)
     .post("/api/v1/citations/preview")
     .send({
       fonte: {
         documento: {
-          tipo: "revista",
+          ...colecaoRevista,
           modalidade: "parteColecao",
-          titulo: "Revista de Tecnologia",
-          localPublicacao: "Fortaleza",
-          editora: "Editora Exemplo",
-          anoInicio: "2010",
-          encerrada: false,
-          anoInicioConsultado: "2015",
-          anoFimConsultado: "2020",
-        },
-      },
+          anoInicioConsultado: "2020",
+          anoFimConsultado: "2015"
+        }
+      }
     });
 
   assert.equal(response.status, 422);
-
   assert.equal(
     response.body.error.code,
-    "FONTE_NAO_SUPORTADA"
+    "VALIDATION_ERROR"
   );
 });

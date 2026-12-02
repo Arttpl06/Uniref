@@ -141,9 +141,30 @@ export function extrairFonteLivro(documento) {
 }
 
 export function extrairFonteRevista(documento) {
-  const ano = documento.dataPublicacao.match(
-    /[1-9]\d{3}$/
-  )?.[0];
+  let ano;
+
+  switch (documento.modalidade) {
+
+    case "colecaoCompleta":
+      ano = documento.encerrada
+        ? `${documento.anoInicio}-${documento.anoFim}`
+        : `${documento.anoInicio}-`;
+      break;
+
+    case "parteColecao":
+      ano =
+        documento.anoInicioConsultado === documento.anoFimConsultado
+          ? documento.anoInicioConsultado
+          : `${documento.anoInicioConsultado}-${documento.anoFimConsultado}`;
+      break;
+
+    case "fasciculoCompleto":
+      ano = documento.dataPublicacao.match(/[1-9]\d{3}$/)?.[0];
+      break;
+
+    default:
+      throw new Error("Modalidade de revista não suportada.");
+  }
 
   return {
     entradas: [],

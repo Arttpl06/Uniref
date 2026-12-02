@@ -58,3 +58,38 @@ Fora da cobertura: homônimos (6.1.5), mesmo autor e ano com a/b (6.1.6), vário
 Chamada conferida contra os exemplos da norma; nenhuma paráfrase inventada; demonstração integrada de referência e citação; prévia sem persistência. Persistência de trechos e histórico separado de citações ficam fora desta entrega.
 
 Fontes locais: NBR 10520:2023, seções 6.1, 6.1.1 a 6.1.4, 7.2. Os exemplos deste documento são fictícios.
+
+### Citações de revistas
+
+As revistas possuem entrada pelo título, sem autoria
+aplicável à referência.
+
+O extrator extrairFonteRevista utiliza os metadados
+estruturados do documento, sem realizar parsing de textoPuro.
+
+Modalidades suportadas:
+
+- Coleção completa em circulação: ano inicial seguido de hífen.
+- Coleção completa encerrada: intervalo entre início e encerramento.
+- Parte de coleção: intervalo correspondente ao período consultado.
+- Parte de coleção de um único ano: somente o ano consultado.
+- Fascículo completo: ano extraído de dataPublicacao.
+
+| Modalidade | Exemplo fictício |
+|---|---|
+| Coleção em circulação | (Revista [...], 2010-) |
+| Coleção encerrada | (Revista [...], 2010-2024) |
+| Parte de coleção | (Revista [...], 2015-2020) |
+| Parte de coleção de um único ano | (Revista [...], 2015) |
+| Fascículo completo | (Revista [...], 2025) |
+
+Fundamentação: NBR 10520:2023, itens 6.1.1.4 e 6.1.3,
+em conjunto com a NBR 6023:2025, itens 7.7.1, 7.7.3,
+8.6.1.5 e 8.6.1.6.
+
+A representação dos intervalos nas chamadas constitui
+uma interpretação aprovada para o UniRef, ainda pendente
+de homologação normativa definitiva.
+
+Mantém-se a delimitação de citações indiretas, parentéticas
+e no sistema autor-data.

@@ -32,12 +32,6 @@ export function formatarCitacao(documento) {
     throw new FonteNaoSuportadaError(tipo);
   }
 
-  if (tipo === "revista" &&documento.modalidade !== "fasciculoCompleto") {
-  throw new FonteNaoSuportadaError(
-    `revista/${documento.modalidade}`
-  );
-}
-
   return {
     chamada: formatarChamada(extrator(documento)),
     avisos: [],

@@ -63,3 +63,33 @@ O grupo confirmou entrega única completa na última aula, incluindo citações,
 **Proposta técnica decorrente:** autor-data com diretas curtas/longas e indiretas; sistema numérico, apud e desambiguação automática de uma bibliografia inteira não são prometidos. O grupo ainda pode ajustar essa delimitação, sem alterar a decisão já confirmada de incluir citações.
 
 Correção do exemplo anterior na conversa: para o padrão 10520:2023, o exemplo de pessoa física deve ser `(Silva, 2025)`, não `(SILVA, 2025)`. A regra da chamada no texto difere da entrada da referência. Consultadas as seções 6.1, 7.1 e 7.2 do PDF enviado.
+
+| Preservação dos períodos nas citações de revistas | Utilizar o intervalo correspondente à modalidade, sem inventar datas. 
+Interpretação aprovada para implementação, pendente de homologação normativa. |
+
+## Motor de referências — 0.3.0
+
+### Adicionado
+
+- Suporte a revistas completas.
+- Coleção completa em circulação e encerrada.
+- Parte de coleção.
+- Fascículo completo.
+- Schema Zod de revistas.
+- Integração com o CRUD de referências.
+- Suporte à autoria naoAplicavel.
+- Migration e testes automatizados.
+
+## Motor de citações — 0.2.0
+
+### Adicionado
+
+- Extrator de fontes do tipo revista.
+- Chamadas pelo título.
+- Suporte às três modalidades de revistas.
+- Representação dos períodos de publicação.
+- Testes unitários e HTTP.
+
+### Limitações
+
+- Homologação normativa dos intervalos nas citações pendente.

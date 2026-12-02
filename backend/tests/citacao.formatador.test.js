@@ -438,15 +438,68 @@ test("extrai o ano de um período de meses", () => {
   );
 });
 
-test("bloqueia coleção ainda não homologada", () => {
-  assert.throws(
-    () => formatarCitacao({
-      tipo: "revista",
-      modalidade: "colecaoCompleta",
-      titulo: "Revista de Tecnologia",
-      anoInicio: "2010",
-      encerrada: false
-    }),
-    FonteNaoSuportadaError
+const revistaColecao = {
+  tipo: "revista",
+  modalidade: "colecaoCompleta",
+  titulo: "Revista de Tecnologia",
+  localPublicacao: "Fortaleza",
+  editora: "Editora Exemplo",
+  anoInicio: "2010",
+  encerrada: false
+};
+
+test("citação de coleção completa em circulação", () => {
+  assertCitacao(
+    revistaColecao,
+    "(Revista [...], 2010-)"
+  );
+});
+
+test("citação de coleção completa encerrada", () => {
+  assertCitacao(
+    {
+      ...revistaColecao,
+      encerrada: true,
+      anoFim: "2024"
+    },
+    "(Revista [...], 2010-2024)"
+  );
+});
+
+test("citação de parte de coleção", () => {
+  assertCitacao(
+    {
+      ...revistaColecao,
+      modalidade: "parteColecao",
+      anoInicioConsultado: "2015",
+      anoFimConsultado: "2020"
+    },
+    "(Revista [...], 2015-2020)"
+  );
+});
+
+test("citação de parte de coleção de um único ano", () => {
+  assertCitacao(
+    {
+      ...revistaColecao,
+      modalidade: "parteColecao",
+      anoInicioConsultado: "2015",
+      anoFimConsultado: "2015"
+    },
+    "(Revista [...], 2015)"
+  );
+});
+
+test("citação de parte de coleção encerrada", () => {
+  assertCitacao(
+    {
+      ...revistaColecao,
+      modalidade: "parteColecao",
+      encerrada: true,
+      anoFim: "2024",
+      anoInicioConsultado: "2018",
+      anoFimConsultado: "2022"
+    },
+    "(Revista [...], 2018-2022)"
   );
 });

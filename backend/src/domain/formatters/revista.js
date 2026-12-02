@@ -1,9 +1,8 @@
 import { comPonto, joinSegmentos, formatOnline, normalizarLocal,
   normalizarEditora, stripNaturezaJuridica } from "./helpers.js";
-import { VERSAO_NORMA } from "./version.js";
+import { VERSAO_NORMA , VERSAO_FORMATADOR } from "./version.js";
 
-// Versão candidata isolada; alinhar o release global antes de registrar.
-const VERSAO_CANDIDATA = "0.3.0-dev";
+
 
 function publicacao(d) {
   const local = normalizarLocal(d.localPublicacao);
@@ -45,7 +44,7 @@ export function formatRevista(d, perfil = {}) {
   const segmentos = joinSegmentos(elementos);
   return {
     textoPuro: segmentos.map(s => s.texto).join(""), segmentos, avisos,
-    versaoNorma: VERSAO_NORMA, versaoFormatador: VERSAO_CANDIDATA,
+    versaoNorma: VERSAO_NORMA, versaoFormatador: VERSAO_FORMATADOR,
     perfilInstitucional: perfil?.perfilInstitucional ?? null,
   };
 }

@@ -65,3 +65,42 @@ Operação pública e padrão específico da Unifor estão fora do escopo atual.
 | T21 Regras contextuais | RN16–17 | Sobrenomes, autoria institucional/desconhecida, múltiplos autores e colisão autor/ano conforme corpus; casos sem suporte não passam silenciosamente |
 
 Resultados esperados devem ser revisados contra NBR 10520:2023. A implementação ainda não foi executada ou homologada.
+
+
+## Testes de revistas
+
+| Caso | Verificação |
+|---|---|
+| Coleção completa | Formatação de coleções em circulação e encerradas |
+| Parte de coleção | Validação e formatação do período consultado |
+| Fascículo completo | Formatação da numeração e data de publicação |
+| Revista online | Validação de URL e data de acesso |
+| Persistência | Autoria naoAplicavel, quantidadeAutores nula e ausência de autores associados |
+| CRUD | Criação, listagem, consulta, edição e exclusão |
+| Idempotência | Repetição de requisições sem duplicação |
+| Concorrência | Controle de versão na edição |
+| Isolamento | Impedir acesso às referências de outros usuários |
+| Citações | Entrada pelo título e representação dos períodos de publicação |
+
+### Arquivos de testes
+
+- `shared/schemas/revista.test.js`
+- `backend/tests/revista.formatador.test.js`
+- `backend/tests/references.routes.test.js`
+- `backend/tests/citacao.formatador.test.js`
+- `backend/tests/citations.routes.test.js`
+
+### Execução
+
+- `npm run test:revista`
+- `npm run test:references`
+- `npm run test:citacao`
+- `npm test`
+
+### Situação
+
+Testes automatizados aprovados no ambiente local.
+Operações de referências verificadas com MySQL e Firebase.
+
+A homologação normativa dos intervalos de publicação
+nas citações permanece pendente.

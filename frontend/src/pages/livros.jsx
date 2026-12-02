@@ -215,7 +215,7 @@ export default function Livros() {
 
         <img src={logoUniforBranca} alt="logoUnifor" className={Styles.logo}/>
 
-        <nav className={Styles.navegacao}>
+        <nav className={Styles.navegacao} onClick={() => navigate("/InicioPage")}>
           <a href="#inicio">
             Início
           </a>

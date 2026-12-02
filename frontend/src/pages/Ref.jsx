@@ -45,7 +45,7 @@ export default function Ref() {
         <img src={logoUniforBranca} alt="logoUnifor" className={Styles.logo}/>
 
         <nav className={Styles.navegacao}>
-          <a href="#inicio">
+          <a href="#inicio" onClick={() => navigate("/InicioPage")}>
             Início
           </a>
 

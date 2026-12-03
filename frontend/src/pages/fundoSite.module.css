@@ -215,3 +215,15 @@
   border-top: 1px solid #c8c8c8;
 }
 
+
+.avatar { display: grid; place-items: center; color: #0848d8; font-weight: bold; }
+.menuPerfil { width: min(16rem, 92vw); overflow-wrap: anywhere; }
+.menuPerfil a { padding: .7rem; color: #172742; text-decoration: none; }
+.menuPerfil a:hover { background: #eef3ff; }
+@media (max-width: 700px) {
+  .cabecalho { height: auto; min-height: 65px; flex-wrap: wrap; gap: .6rem; padding: .65rem; }
+  .navegacao { gap: .7rem; }
+  .perfilContainer { margin-left: auto; }
+  .perfilBotao { gap: .2rem; }
+  .pesquisa { order: 1; width: 100%; }
+}

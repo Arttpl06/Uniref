@@ -14,10 +14,5 @@ const missing = Object.entries(firebaseConfig)
   .filter(([, value]) => !value)
   .map(([key]) => key);
 
-if (missing.length > 0) {
-  throw new Error(`Configuração do Firebase ausente: ${missing.join(', ')}`);
-}
-
-const app = initializeApp(firebaseConfig);
-
-export const auth = getAuth(app);
+export const camposAusentes = missing;
+export const auth = missing.length ? null : getAuth(initializeApp(firebaseConfig));

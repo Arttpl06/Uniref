@@ -2,15 +2,12 @@ import React, { useState } from "react";
 import Styles from "./fundoSite.module.css";
 import styles from "./fundoRefs.module.css";
 import style from "./livros.module.css";
-import logoUniforBranca from "../assets/logoUniforBranca.png"
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext.jsx';
 import { apiFetch } from '../services/api.js';
 
 export default function Livros() {
 
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
 
   const [formulario, setFormulario] = useState({
       colecao: "não classificada",
@@ -99,7 +96,7 @@ export default function Livros() {
           for (let i = 2; i <= 10; i += 1) {
               nomes.push(f[`autor${i}`]);
           }
-          for (const nome of nomes) {
+          for (const nome of nomes.slice(0, quantidadeAutores >= 4 && f.abreviada === 'Sim' ? 1 : quantidadeAutores)) {
               if (nome && nome.trim() !== "") {
                   autores.push({ tipo: "pessoa", nome });
               }
@@ -185,7 +182,7 @@ export default function Livros() {
           ]);
 
           navigate('/Ref', {
-              state: { referencia: referencia.data, citacao: citacao.data },
+              state: { documento, chave: crypto.randomUUID(), referencia: referencia.data, citacao: citacao.data },
           });
       } catch (erro) {
           const detalhes = (erro.fields || [])
@@ -199,89 +196,11 @@ export default function Livros() {
   };
 
 
-  const [perfilAberto, setPerfilAberto] = useState(false);
-
-  const [pesquisa, setPesquisa] = useState("");
-
-  function alternarPerfil() {
-    setPerfilAberto(!perfilAberto);
-  }
 
 
   return (
     <div className={Styles.pagina}>
 
-      <header className={Styles.cabecalho}>
-
-        <img src={logoUniforBranca} alt="logoUnifor" className={Styles.logo}/>
-
-        <nav className={Styles.navegacao} onClick={() => navigate("/InicioPage")}>
-          <a href="#inicio">
-            Início
-          </a>
-
-          <a href="#ajuda">Ajuda</a>
-          <a href="#sobre">Sobre</a>
-          <a href="#contato">Contato</a>
-        </nav>
-
-        <div className={Styles.pesquisa}>
-
-          <input
-            type="text"
-            placeholder="Pesquisar Referências"
-            value={pesquisa}
-            onChange={(e) => setPesquisa(e.target.value)}
-          />
-
-          <button
-            aria-label="Pesquisar"
-            onClick={() => console.log("Pesquisa:", pesquisa)}
-          >
-            <svg viewBox="0 0 24 24">
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="M15.5 15.5L21 21" />
-            </svg>
-          </button>
-
-        </div>
-
-        <div className={Styles.perfilContainer}>
-
-          <button
-            className={Styles.perfilBotao}
-            onClick={alternarPerfil}
-            aria-label="Abrir perfil"
-          >
-            <span className={Styles.avatar}></span>
-
-            <span className={Styles.setaPerfil}>
-              {perfilAberto ? "⌃" : "⌄"}
-            </span>
-          </button>
-
-          {perfilAberto && (
-            <div className={Styles.menuPerfil}>
-
-              <div className={Styles.usuario}>
-                <span>Você acessou como:</span>
-                <strong>{user?.displayName || user?.email}</strong>
-              </div>
-
-              <button>Gerenciar Referências</button>
-              <button>Criar e Editar Coleções</button>
-              <button>Atualizar Perfil</button>
-
-              <div className={Styles.areaSair}>
-                <button onClick={logout}>Sair</button>
-              </div>
-
-            </div>
-          )}
-
-        </div>
-
-      </header>
 
       <main className={style.containerReferencias}>
 

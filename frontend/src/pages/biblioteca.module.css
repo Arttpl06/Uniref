@@ -1,0 +1,18 @@
+.painel { width: min(100% - 2rem, 54rem); margin: 2.5rem auto; color: #172742; overflow-wrap: anywhere; }
+.painel h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 1.6rem; font-weight: 700; }
+.painel h2 { font-size: 1.2rem; margin: 1.5rem 0 .5rem; }
+.painel form, .painel article, .painel dl { padding: clamp(1rem, 3vw, 1.6rem); border: 1px solid #c9d5e5; border-radius: .75rem; margin-bottom: 1rem; }
+.painel label { display: grid; gap: .3rem; margin-bottom: 1rem; font-weight: 600; }
+.painel input:not([type=checkbox]), .painel select, .painel textarea { width: 100%; padding: .55rem .7rem; border: 1px solid #8898ae; border-radius: .35rem; font-weight: 400; }
+.painel label:has(input[type=checkbox]) { display: flex; gap: .6rem; }
+.painel button { color: white; background: #0848d8; border: 0; border-radius: .4rem; padding: .5rem .9rem; margin: .2rem .5rem .2rem 0; }
+.painel button:disabled { opacity: .55; }
+.painel article h2 { margin-top: 0; }
+.painel dl div + div { padding-top: .65rem; border-top: 1px solid #dde3ea; }
+.painel [role=alert] { color: #91231b; white-space: pre-line; }
+.painel fieldset { margin-bottom: 1rem; }
+.painel legend { font-size: 1.15rem; font-weight: 700; }
+.links { list-style: none; margin: 0; padding: 0; max-width: 32rem; border: 1px solid #c9d5e5; border-radius: .75rem; overflow: hidden; }
+.links li + li { border-top: 1px solid #c9d5e5; }
+.links a { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; text-decoration: none; color: #0848d8; font-weight: 650; }
+.links a:hover, .links a:focus-visible { background: #edf3ff; }

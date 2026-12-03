@@ -15,7 +15,8 @@ const tipos = [
   'artigoPeriodico',
   'paginaWeb',
   'trabalhoAcademico',
-  'revista'
+  'revista',
+  'jurisprudencia'
 ];
 
 const inteiroQuery = (max) => z.string()
@@ -84,9 +85,9 @@ function prepararPersistencia(documento) {
 
   return {
     tipo,
-    titulo,
+    titulo: tipo === 'jurisprudencia' ? documento.tipoDocumento + ' ' + documento.numeroProcesso : titulo,
 
-    autoria: tipo === 'revista'
+    autoria: tipo === 'revista' || tipo === 'jurisprudencia'
       ? 'naoAplicavel'
       : autoria,
 
@@ -142,6 +143,8 @@ function resultadoSalvo(ref) {
 
 // Reconstruir os dados bibliográficos originais
 function documentoOriginal(ref) {
+  if (ref.tipo === 'jurisprudencia') return { ...ref.metadata, tipo: ref.tipo };
+
   if (ref.tipo === 'revista') {
     return {
       ...ref.metadata,

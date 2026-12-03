@@ -24,7 +24,8 @@ Reference.init(
         'artigoPeriodico',
         'paginaWeb',
         'trabalhoAcademico',
-        'revista'
+        'revista',
+        'jurisprudencia'
       ),
       allowNull: false
     },

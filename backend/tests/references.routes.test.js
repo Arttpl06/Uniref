@@ -713,3 +713,18 @@ describe('CRUD de revistas', () => {
   });
 
 });
+test('salva, consulta, filtra e edita jurisprudência sem incluir o título de listagem no documento', async () => {
+  const criada = await salvar(randomUUID(), jurisprudenciaValida);
+  expect(criada.status).toBe(201);
+  const { id, titulo } = criada.body.data;
+  expect(titulo).toContain(jurisprudenciaValida.numeroProcesso);
+  const lista = await auth('get', '?type=jurisprudencia');
+  expect(lista.body.data.map(item => item.id)).toEqual([id]);
+  const consulta = await auth('get', '/' + id);
+  const documento = consulta.body.data.documento;
+  expect(documento).not.toHaveProperty('titulo');
+  expect(documento).toMatchObject(jurisprudenciaValida);
+  const alterada = await auth('put', '/' + id).send({ ...documento, numeroProcesso: '456', version: 1 });
+  expect(alterada.status).toBe(200);
+  expect(alterada.body.data.titulo).toContain('456');
+});

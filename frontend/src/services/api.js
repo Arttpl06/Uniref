@@ -4,13 +4,14 @@ const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/,
 
 export async function apiFetch(
   path,
-  { method = 'GET', body, authenticated = true, timeoutMs = 15000 } = {}
+  { method = 'GET', body, authenticated = true, idempotencyKey, timeoutMs = 15000 } = {}
 ) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const headers = {};
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
 
     if (body !== undefined) {
       headers['Content-Type'] = 'application/json';

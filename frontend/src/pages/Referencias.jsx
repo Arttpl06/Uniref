@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../services/api.js';
-import FormularioObra from './FormularioObra.jsx';
+import FormularioObra, { tipos } from './FormularioObra.jsx';
 import styles from './biblioteca.module.css';
 
-const tipos = { livro: 'Livro', revista: 'Revista', jurisprudencia: 'Jurisprudência' };
 const tamanho = 10;
 
 export default function Referencias() {

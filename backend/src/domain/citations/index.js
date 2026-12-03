@@ -13,6 +13,9 @@ export class FonteNaoSuportadaError extends Error {
 
 const extratores = {
   livro: extrairFonteLivro,
+  artigoPeriodico: extrairFonteLivro,
+  dicionario: extrairFonteLivro,
+  trabalhoAcademico: d => extrairFonteLivro({ ...d, anoPublicacao: d.anoDeposito }),
   jurisprudencia: extrairFonteJurisprudencia,
   revista: extrairFonteRevista
 };

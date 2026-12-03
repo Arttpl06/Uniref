@@ -728,3 +728,45 @@ test('salva, consulta, filtra e edita jurisprudência sem incluir o título de l
   expect(alterada.status).toBe(200);
   expect(alterada.body.data.titulo).toContain('456');
 });
+
+const autor = { autoria: 'conhecida', quantidadeAutores: 1, autores: [{ tipo: 'pessoa', nome: 'Ana Silva' }],
+  titulo: 'Pesquisa regional', localPublicacao: 'Fortaleza' };
+const artigo = { ...autor, tipo: 'artigoPeriodico', tituloPeriodico: 'Revista de Estudos',
+  elocalizacao: 'e2501', anoPublicacao: '2025', volume: '4' };
+const trabalho = { ...autor, tipo: 'trabalhoAcademico', natureza: 'Tese', grau: 'Doutorado', curso: 'Educação',
+  instituicao: 'Universidade Exemplo', anoDeposito: '2025', dataDefesa: '2024' };
+const dicionario = { tipo: 'dicionario', autoria: 'desconhecida', titulo: 'Dicionário regional',
+  localPublicacao: 'Fortaleza', editora: 'Editora Exemplo', anoPublicacao: '2025' };
+
+const { gerarPreviaCitacao } = await import('../src/modules/citations/citations.service.js');
+test.each([
+  [artigo, 'SILVA, Ana. Pesquisa regional. Revista de Estudos, Fortaleza, v. 4, e2501, 2025.', '(Silva, 2025)', ['Revista de Estudos']],
+  [trabalho, 'SILVA, Ana. Pesquisa regional. 2025. Tese (Doutorado em Educação) – Universidade Exemplo, Fortaleza, 2024.', '(Silva, 2025)', ['Pesquisa regional']],
+  [dicionario, 'DICIONÁRIO regional. Fortaleza: Editora Exemplo, 2025.', '(Dicionário [...], 2025)', []],
+])('gera, salva, filtra, recupera e edita %j', async (doc, texto, chamada, negrito) => {
+  const salvo = await salvar(randomUUID(), doc).expect(201);
+  expect(salvo.body.data.textoPuro).toBe(texto);
+  expect(salvo.body.data.segmentos.filter(s => s.destaque === 'negrito').map(s => s.texto)).toEqual(negrito);
+  const id = salvo.body.data.id;
+  const lista = await auth('get', '?type=' + doc.tipo).expect(200);
+  expect(lista.body.data.map(r => r.id)).toEqual([id]);
+  const detalhe = await auth('get', '/' + id).expect(200);
+  expect(detalhe.body.data.documento).toMatchObject(doc);
+  expect(gerarPreviaCitacao({ fonte: { documento: doc } }).chamada.texto).toBe(chamada);
+  const edicao = await auth('put', '/' + id).send({ ...doc, notas: 'Segunda consulta.', version: 1 }).expect(200);
+  expect(edicao.body.data.textoPuro).toBe(texto + ' Segunda consulta.');
+});
+
+test.each([
+  { ...artigo, elocalizacao: '' }, { ...artigo, online: true }, { ...trabalho, anoDeposito: '' },
+  { ...trabalho, dataDefesa: '' }, { ...dicionario, autores: autor.autores },
+])('rejeita entrada incompleta para $tipo', async documento => {
+  await request(app).post(base + '/preview').send(documento).expect(422);
+});
+
+test('artigo online sem páginas preserva período, DOI e data de acesso', async () => {
+  const documento = { ...artigo, elocalizacao: '', online: true, periodo: 'jan./mar.', doi: '10.1234/exemplo',
+    url: 'https://example.org/artigo', dataAcesso: '2025-06-12' };
+  const previa = await request(app).post(base + '/preview').send(documento).expect(200);
+  expect(previa.body.data.textoPuro).toBe('SILVA, Ana. Pesquisa regional. Revista de Estudos, Fortaleza, v. 4, jan./mar. 2025. DOI: 10.1234/exemplo. Disponível em: https://example.org/artigo. Acesso em: 12 jun. 2025.');
+});

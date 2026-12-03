@@ -9,7 +9,6 @@ import Livros from './pages/livros.jsx'
 import InicioPage from './pages/inicoPage.jsx'
 import Dicionarios from './pages/dicionarios.jsx'
 import RelatorioTec from './pages/relatorioTecnico.jsx'
-import DisertacaoTese from './pages/disertacoesTeses.jsx'
 import Cabecalho from './components/Cabecalho.jsx'
 import Institucional from './pages/Institucional.jsx'
 import Perfil from './pages/Perfil.jsx'
@@ -47,10 +46,11 @@ createRoot(document.getElementById('root')).render(
             <Route path="/InicioPage" element={<InicioPage />} />
             <Route path="/Ref" element={<Ref />} />
             <Route path="/Livros" element={<Livros />} />
-            <Route path="/Dicionários" element={<Dicionarios />} />
+            <Route path="/Dicionários" element={<FormularioObra key="dicionario" tipo="dicionario" />} />
             <Route path="/Enciclopédias" element={<Dicionarios />} />
             <Route path="/Relatório Técnico" element={<RelatorioTec />} />
-            <Route path="/Teses, Dissertações e TCC's" element={<DisertacaoTese />} />
+            <Route path="/Teses, Dissertações e TCC's" element={<FormularioObra key="trabalhoAcademico" tipo="trabalhoAcademico" />} />
+            <Route path="/Artigos" element={<FormularioObra key="artigoPeriodico" tipo="artigoPeriodico" />} />
             <Route path="/Revistas" element={<FormularioObra key="revista" tipo="revista" />} />
             <Route path="/Jurisprudencia" element={<FormularioObra key="jurisprudencia" tipo="jurisprudencia" />} />
             <Route path="/Referencias" element={<Referencias />} />

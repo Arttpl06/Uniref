@@ -143,3 +143,12 @@ Ao atualizar o motor: adicionar teste que reproduz o problema; corrigir; executa
 Texto simples perde negrito/itálico. Oferecer cópia rica com text/html e text/plain quando o navegador permitir; montar HTML só com texto escapado e tags controladas. Na falha, copiar texto e explicar a limitação. Não usar HTML arbitrário digitado pelo usuário nem dangerouslySetInnerHTML.
 
 URL é metadado, não comando para o servidor acessar um site. Aceitar somente http/https (`urlSchema`, `z.url({ protocol: /^https?$/ })`, em `shared/schemas/common.js`) e não buscar conteúdo remoto no escopo final. Isso também evita introduzir coleta externa e riscos de requisições a endereços internos.
+
+## Ampliação do catálogo (motor 0.4.0)
+
+- **Artigo de periódico** (artigoPeriodico). NBR 6023:2025, 7.7.5 e 7.7.6. O título do periódico recebe destaque. O formulário aceita páginas ou localização eletrônica, numeração, DOI e consulta online. O período é transcrito pelo usuário e o ano fica separado para a chamada.
+- **Dicionário completo** (dicionario). Monografia no todo, 7.1 e 7.2. Compartilha autoria, edição, publicação, suporte e destaque com livro. Verbete individual exige a descrição da parte e fica fora desta cobertura.
+- **Trabalho acadêmico** (trabalhoAcademico). Itens 7.1.2 e 7.2. O formulário registra natureza, grau, curso, vinculação, local, ano de depósito e data de apresentação ou defesa. Para a chamada autor-data o projeto utiliza o ano de depósito.
+- As três famílias usam a chamada parentética existente (NBR 10520:2023, motor 0.3.0). Os exemplos de regressão usam dados sintéticos. A homologação bibliográfica pelo grupo continua pendente.
+
+Fonte consultada: [ABNT NBR 6023:2025, texto disponibilizado pela FHO](https://www.fho.edu.br/assets/documentos/FHO_Biblioteca_Referencia_ABNT_6023_2025.pdf).

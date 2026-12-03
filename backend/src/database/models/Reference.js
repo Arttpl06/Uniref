@@ -25,7 +25,8 @@ Reference.init(
         'paginaWeb',
         'trabalhoAcademico',
         'revista',
-        'jurisprudencia'
+        'jurisprudencia',
+        'dicionario'
       ),
       allowNull: false
     },

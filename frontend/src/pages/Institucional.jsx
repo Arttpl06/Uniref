@@ -1,15 +1,15 @@
 import { Link } from 'react-router-dom';
 import styles from './biblioteca.module.css';
 
-// Substitua os textos entre colchetes pelos dados oficiais da biblioteca.
+
 const biblioteca = {
-  nome: '[Nome da biblioteca]',
-  apresentacao: '[Apresente aqui a biblioteca, o público que atende e seus serviços.]',
-  orientacao: '[Informe como solicitar orientação bibliográfica.]',
-  email: '[E-mail da biblioteca]',
-  telefone: '[Telefone ou ramal]',
-  local: '[Campus, bloco e sala]',
-  horario: '[Dias e horários de atendimento]',
+  nome: 'Biblioteca da Universidade de Fortaleza:',
+  apresentacao: 'A Biblioteca Central da Unifor é um ecossistema acadêmico estratégico que integra acervo físico, bases digitais e capacitações especializadas em apoio ao ensino, à pesquisa e à extensão. Com mais de 5 mil m² de infraestrutura moderna, oferece cabines individuais, salas para trabalhos em grupo e um acervo com mais de 140 mil títulos e cerca de 271 mil documentos impressos e digitais.Com suporte especializado em bases de dados internacionais e metodologias científicas, a Biblioteca é a parceira fundamental para a construção de trajetórias acadêmicas brilhantes e produções científicas de relevância global.',
+  orientacao: 'A orientação oficial da Biblioteca Central da Unifor é ligar pro número (85) 3477-3257 (de segunda a sexta, das 7h às 20h55) ou procurar o balcão de atendimento presencial na Praça Central, além de direcionar sua dúvida ao setor específico conforme a sua necessidade',
+  email: 'bib@unifor.br',
+  telefone: ' (85) 3477-3257',
+  local: 'Av. Washington Soares 1321 na Universidade de Fortaleza na Praça Central do campus, bem ao lado do Centro de Convivência e da Reitoria. ',
+  horario: 'Funciona de segunda a sexta-feira, das 7h às 21h55, e aos sábados, das 8h às 14h10 (com a sala de estudo coletivo funcionando até às 16h25).',
 };
 
 export default function Institucional({ pagina }) {

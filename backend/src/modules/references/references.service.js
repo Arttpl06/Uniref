@@ -16,7 +16,8 @@ const tipos = [
   'paginaWeb',
   'trabalhoAcademico',
   'revista',
-  'jurisprudencia'
+  'jurisprudencia',
+  'dicionario'
 ];
 
 const inteiroQuery = (max) => z.string()

@@ -104,6 +104,10 @@ export function formatLivro(documento, perfil = {}) {
     elementos.push([{ texto: serie, destaque: "nenhum" }]);
   }
 
+  if (documento.tipo === "dicionario" && documento.doi) {
+    elementos.push(comPonto("DOI: " + documento.doi));
+  }
+
   const online = formatOnline(documento);
   if (online) {
     elementos.push([{ texto: online, destaque: "nenhum" }]);
@@ -128,7 +132,7 @@ export function formatLivro(documento, perfil = {}) {
 // O título é o único elemento com destaque tipográfico quando há autoria.
 // 6.7: na entrada pelo título (autoria desconhecida), não se aplica negrito,
 // pois o destaque já é feito pelas letras maiúsculas iniciais.
-function formatTitulo(documento) {
+export function formatTitulo(documento) {
   const titulo = documento.titulo;
   const subtitulo = documento.subtitulo;
 

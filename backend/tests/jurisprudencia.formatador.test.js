@@ -308,7 +308,7 @@ test("devolve versões e perfil institucional", () => {
   const result = formatReferencia(jurisprudencia());
 
   assert.equal(result.versaoNorma, "ABNT NBR 6023:2025");
-  assert.equal(result.versaoFormatador, "0.3.0");
+  assert.equal(result.versaoFormatador, "0.4.0");
   assert.equal(result.perfilInstitucional, null);
 
   const withProfile = formatReferencia(jurisprudencia(), {

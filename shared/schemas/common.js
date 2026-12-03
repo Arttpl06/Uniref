@@ -186,3 +186,5 @@ export const serieSchema = campoOpcional(
     .trim()
     .max(LIMITES.serie, `A série deve ter no máximo ${LIMITES.serie} caracteres.`)
 );
+
+export const doiSchema = campoOpcional(z.string().trim().max(500).regex(/^(?:https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/\S+$/, "Informe um DOI ou seu endereço em doi.org."));

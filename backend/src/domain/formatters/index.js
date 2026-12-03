@@ -11,7 +11,12 @@ export class TipoDeReferenciaNaoSuportadoError extends Error {
   }
 }
 
+import { formatArtigo, formatTrabalho } from "./obras.js";
+
 const formatadores = {
+  artigoPeriodico: formatArtigo,
+  trabalhoAcademico: formatTrabalho,
+  dicionario: formatLivro,
   livro: formatLivro,
   jurisprudencia: formatJurisprudencia,
   revista: formatRevista,
